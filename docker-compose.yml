@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # Backend API Service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: usdt-cash-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key-change-in-production}
+      - NODE_ENV=${NODE_ENV:-development}
+    volumes:
+      # Mount database to persist data
+      - ./backend/data:/app/data
+      # Mount source code for development (optional - comment out for production)
+      - ./backend:/app
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - usdt-cash-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Mobile App Development Service (Expo)
+  mobile:
+    build:
+      context: ./mobile
+      dockerfile: Dockerfile
+    container_name: usdt-cash-mobile
+    ports:
+      - "19000:19000"  # Expo DevTools
+      - "19001:19001"  # Expo DevTools
+      - "19002:19002"  # Expo Metro Bundler
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP:-192.168.1.100}
+    volumes:
+      # Mount source code for development
+      - ./mobile:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - usdt-cash-network
+    stdin_open: true
+    tty: true
+
+networks:
+  usdt-cash-network:
+    driver: bridge
+
+volumes:
+  backend-data:
+    driver: local
+

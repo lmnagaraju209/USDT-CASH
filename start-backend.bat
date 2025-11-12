@@ -1,0 +1,9 @@
+@echo off
+echo Starting USDT Cash Exchange Backend...
+cd backend
+echo Installing dependencies...
+call npm install
+echo.
+echo Starting server...
+call npm start
+

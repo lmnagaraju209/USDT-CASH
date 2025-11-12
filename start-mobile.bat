@@ -1,0 +1,9 @@
+@echo off
+echo Starting USDT Cash Exchange Mobile App...
+cd mobile
+echo Installing dependencies...
+call npm install
+echo.
+echo Starting Expo...
+call npm start
+

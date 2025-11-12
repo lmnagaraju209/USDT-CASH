@@ -1,0 +1,15 @@
+node_modules
+.expo
+.expo-shared
+npm-debug.log
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.DS_Store
+dist/
+.git
+.gitignore
+README.md
+

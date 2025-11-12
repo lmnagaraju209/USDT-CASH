@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # Backend API Service - Production Configuration
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: usdt-cash-backend-prod
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET}
+      - NODE_ENV=production
+    volumes:
+      # Only mount database, not source code
+      - backend-data:/app/data
+    restart: always
+    networks:
+      - usdt-cash-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  usdt-cash-network:
+    driver: bridge
+
+volumes:
+  backend-data:
+    driver: local
+
